@@ -4,8 +4,8 @@ import requests
 
 SOURCE_URL = "https://githubusercontent.com"
 TEST_URL = "http://cloudflare.com"
-TIMEOUT = 4
-MAX_THREADS = 50
+TIMEOUT = (1.5, 2.0)  # 1.5 сек на коннект, 2 сек на ответ
+MAX_THREADS = 150     # В 3 раза больше потоков
 MAX_PROXIES = 100
 
 
