@@ -2,10 +2,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 
-SOURCE_URL = "https://githubusercontent.com"
+HOST = "raw.githubusercontent.com"
+PATH = "/hproxy-com/free-proxy-list/main/by-country/US.txt"
+SOURCE_URL = "https://" + HOST + PATH
+
 TEST_URL = "http://cloudflare.com"
-TIMEOUT = (1.5, 2.0)  # 1.5 сек на коннект, 2 сек на ответ
-MAX_THREADS = 150     # В 3 раза больше потоков
+TIMEOUT = (1.5, 2.0)
+MAX_THREADS = 150
 MAX_PROXIES = 100
 
 
