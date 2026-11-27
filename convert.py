@@ -1,17 +1,15 @@
 import time
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 
 SOURCE_URL = "https://githubusercontent.com"
-TEST_URL = "http://cloudflare.com"  # Легкий эндпоинт для проверки
-TIMEOUT = 4  # Максимальное время ожидания ответа в секундах
-MAX_THREADS = 50  # Количество потоков для быстрой проверки
-MAX_PROXIES = 100  # Максимум живых прокси в итоговой подписке
+TEST_URL = "http://cloudflare.com"
+TIMEOUT = 4
+MAX_THREADS = 50
+MAX_PROXIES = 100
 
 
 def check_proxy(proxy):
-    # Определяем вероятный порядок проверки протоколов по порту
     port = proxy.split(":")[-1]
     protocols = ["socks5h", "http"] if port in ("1080", "4145", "10808", "9050") else ["http", "socks5h"]
 
@@ -25,7 +23,6 @@ def check_proxy(proxy):
             resp = requests.get(TEST_URL, proxies=proxies_dict, timeout=TIMEOUT)
             if resp.status_code in (200, 204):
                 latency = int((time.time() - start) * 1000)
-                # Приводим имя схемы к формату Happ
                 scheme = "socks" if proto.startswith("socks") else "http"
                 return (latency, f"{scheme}://{proxy}")
         except Exception:
@@ -34,11 +31,12 @@ def check_proxy(proxy):
 
 
 def main():
-    req = urllib.request.urlopen(SOURCE_URL)
+    resp = requests.get(SOURCE_URL, timeout=15)
+    resp.raise_for_status()
     raw_lines = list(set(
-        line.decode("utf-8").strip()
-        for line in req.readlines()
-        if ":" in line.decode("utf-8")
+        line.strip()
+        for line in resp.text.splitlines()
+        if ":" in line
     ))
 
     working = []
@@ -49,8 +47,7 @@ def main():
             if result:
                 working.append(result)
 
-    # Сортируем от самых быстрых (меньше мс) к более медленным
-    working.sort(key=lambda x: x[0])
+    working.sort(key=lambda x: x)
     working = working[:MAX_PROXIES]
 
     happ_links = [
